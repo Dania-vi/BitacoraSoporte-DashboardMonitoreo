@@ -1,0 +1,60 @@
+# Entorno virtual de Python
+.venv/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Dependencias de Node.js
+node_modules/
+
+# Archivos de compilacion
+dist/
+
+# Excepcion: conservar el portal compilado del frontend
+!frontend/dist/
+!frontend/dist/**
+
+# Cache de Python
+__pycache__/
+*.py[cod]
+
+# Configuracion local de VS Code
+.vscode/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Cola local de metricas pendientes del agente
+agente_monitoreo/metricas_pendientes.jsonl
+
+# Archivos y carpetas de respaldos de bases de datos
+backups/
+*.backup
+
+# Archivos de registro locales
+*.log
+
+# Archivos temporales de compilacion
+build/
+
+# Copias de seguridad de configuracion
+*.bak
+
+# Pruebas temporales locales
+prueba_reintentos.py
+
+# Ejecutables y carpetas temporales de compilacion
+build_agente_actual/
+build_agente_nuevo/
+dist_agente_actual/
+dist_agente_nuevo/
+
+# Carpeta utilizada para probar el ejecutable
+prueba_agente_exe/
+
+# Configuracion y registros del ejecutable distribuido
+ejecutables/.env
+ejecutables/logs/

@@ -1,0 +1,2 @@
+# Dependencia necesaria para generar el ejecutable del agente.
+pyinstaller==6.22.3
