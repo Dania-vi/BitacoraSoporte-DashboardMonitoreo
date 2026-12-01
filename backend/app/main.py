@@ -1,5 +1,6 @@
 # Permite construir rutas de archivos del proyecto.
 from pathlib import Path
+import sys
 
 # Permite devolver archivos al navegador.
 from fastapi.responses import FileResponse
@@ -170,8 +171,14 @@ app = FastAPI(
     lifespan=ciclo_vida,
 )
 
-# Obtenemos la carpeta principal del proyecto.
-CARPETA_PROYECTO = Path(__file__).resolve().parents[2]
+
+# Determinamos la carpeta principal del proyecto.
+# En modo ejecutable, subimos desde "ejecutables" hasta la raíz.
+# En desarrollo usamos la ubicación relativa del código fuente.
+if getattr(sys, "frozen", False):
+    CARPETA_PROYECTO = Path(sys.executable).resolve().parent.parent
+else:
+    CARPETA_PROYECTO = Path(__file__).resolve().parents[2]
 
 # Definimos la ubicación del frontend compilado.
 CARPETA_FRONTEND = CARPETA_PROYECTO / "frontend" / "dist"
@@ -181,6 +188,15 @@ ARCHIVO_INDEX = CARPETA_FRONTEND / "index.html"
 
 # Identificamos la carpeta de recursos compilados.
 CARPETA_ASSETS = CARPETA_FRONTEND / "assets"
+
+
+
+
+# Mostramos las rutas para comprobar que el ejecutable encuentre el frontend.
+print("RUTA DEL PROYECTO:", CARPETA_PROYECTO)
+print("RUTA DEL FRONTEND:", CARPETA_FRONTEND)
+print("INDEX EXISTE:", ARCHIVO_INDEX.exists())
+
 
 # Configuramos los orígenes que tienen permiso para comunicarse.
 origins = [

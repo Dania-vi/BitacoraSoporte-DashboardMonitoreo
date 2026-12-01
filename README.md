@@ -1,6 +1,6 @@
 # Bitácora de Soporte y Dashboard de Monitoreo
 
-Sistema de soporte técnico y monitoreo desarrollado para **Dulcería Atilano**, cuyo propósito es centralizar el registro de incidencias, mantenimientos, respaldos y métricas de los servidores, mediante una bitácora de soporte y un dashboard de monitoreo.
+Sistema de soporte técnico y monitoreo desarrollado para **Dulcería Atilano**, cuyo propósito es centralizar el registro de incidencias, mantenimientos, respaldos y métricas de los servidores mediante una bitácora de soporte y un dashboard de monitoreo.
 
 ## Descripción del proyecto
 
@@ -57,17 +57,22 @@ BitacoraSoporte-DashboardMonitoreo/
 │   ├── config.py
 │   ├── main.py
 │   ├── metricas.py
-│   ├── requirements.txt
-│   └── .env.example
+│   └── requirements.txt
 │
 ├── ejecutables/
+│   ├── backend.exe
 │   ├── agente_monitoreo.exe
 │   └── .env.example
 │
+├── backend_launcher.py
+├── backend.spec
+├── agente_monitoreo.spec
+├── preparar_backend.py
+├── build_backend.bat
 ├── iniciar_backend.bat
 ├── iniciar_agente.bat
 ├── iniciar_sistema.bat
-├── agente_monitoreo.spec
+├── INSTRUCCIONES.txt
 ├── requirements.txt
 ├── requirements-build.txt
 ├── .env.example
@@ -75,92 +80,99 @@ BitacoraSoporte-DashboardMonitoreo/
 └── README.md
 ```
 
-## Requisitos previos
+## Requisitos del sistema
 
-Para instalar y ejecutar el sistema se requiere:
+### Para ejecutar el sistema
 
 - Windows 10 o Windows 11.
-- Python 3.12 o una versión compatible con las dependencias del proyecto.
-- PostgreSQL instalado y en ejecución.
-- Node.js y npm, únicamente si se desea modificar o reconstruir el frontend.
-- Una base de datos PostgreSQL previamente configurada.
+- PostgreSQL instalado, configurado y en ejecución.
+- Base de datos PostgreSQL previamente creada.
+- Archivo `.env` configurado en la raíz del proyecto.
+- Frontend compilado disponible en `frontend/dist`.
+- Archivos de configuración necesarios para el agente de monitoreo.
 
-**Importante:** La base de datos y sus datos no están incluidos en este repositorio. Se debe contar con una instancia de PostgreSQL y configurar su conexión antes de iniciar el sistema.
+**Importante:** No es necesario instalar Python ni crear un entorno virtual para ejecutar el sistema mediante los archivos `.exe`.
+
+PostgreSQL, el archivo `.env` y los recursos del frontend no están incluidos dentro del ejecutable del backend.
+
+### Para modificar o reconstruir el proyecto
+
+- Python compatible con las dependencias del proyecto.
+- Entorno virtual de desarrollo.
+- Node.js y npm para modificar o reconstruir el frontend.
+- Dependencias especificadas en los archivos `requirements.txt` y `requirements-build.txt`.
 
 ## Instalación y configuración
 
-### 1. Clonar el repositorio
+### 1. Obtener el proyecto
 
 ```bash
-git clone https://github.com/Dania-vi/BitacoraSoporte-DashboardMonitoreo.git
+git clone -b empaquetado-backend https://github.com/Dania-vi/BitacoraSoporte-DashboardMonitoreo.git
 cd BitacoraSoporte-DashboardMonitoreo
 ```
 
-### 2. Crear el entorno virtual
+### 2. Configurar las variables de entorno
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-### 3. Instalar las dependencias del backend
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 4. Configurar las variables de entorno del backend
-
-Crear una copia del archivo de ejemplo:
+Crear el archivo de configuración a partir de la plantilla:
 
 ```bash
 copy .env.example .env
 ```
 
-Completar las variables de configuración de acuerdo con el entorno de instalación.
-
-Las variables contemplan:
+Completar las variables correspondientes al entorno de instalación, incluyendo:
 
 - Conexión a PostgreSQL.
 - Umbrales de alertas.
 - Configuración SMTP.
 - Directorio y parámetros de respaldos.
 
-No se deben compartir credenciales ni incluir archivos `.env` con información sensible en el repositorio.
+Para el agente de monitoreo, configurar también las variables indicadas en su archivo de ejemplo, incluyendo la dirección del backend y el identificador del servidor.
 
-### 5. Configurar el agente de monitoreo
+No se deben compartir credenciales ni subir archivos `.env` con información sensible al repositorio.
 
-Crear el archivo de configuración a partir de la plantilla ubicada junto al ejecutable:
+### 3. Verificar PostgreSQL
 
-```bash
-copy ejecutables\.env.example ejecutables\.env
-```
+Antes de iniciar el sistema, comprobar que PostgreSQL esté instalado, que el servicio se encuentre en ejecución y que la base de datos esté configurada correctamente.
 
-Configurar los siguientes parámetros:
+### 4. Iniciar el sistema
 
-- `URL_API`: dirección del backend.
-- `SERVIDOR_ID`: identificador del servidor registrado.
-- `INTERVALO_SEGUNDOS`: intervalo de recopilación de métricas.
-- `TAMANO_LOTE`: cantidad de mediciones por lote.
-- `TIEMPO_MAXIMO_LOTE`: tiempo máximo de espera para enviar un lote.
-
-### 6. Iniciar el sistema
-
-Una vez configurados PostgreSQL y los archivos de entorno, ejecutar:
+Una vez configurados los requisitos anteriores, ejecutar desde la raíz del proyecto:
 
 ```text
 iniciar_sistema.bat
 ```
 
-Este script coordina el inicio del backend y del agente de monitoreo, y comprueba la disponibilidad del backend antes de continuar.
+Este script coordina el inicio del backend y del agente de monitoreo.
 
-El dashboard se encuentra disponible en:
+El dashboard estará disponible en:
 
 http://127.0.0.1:8000
 
-El endpoint de salud del backend es:
+El endpoint de salud del backend estará disponible en:
 
 http://127.0.0.1:8000/api/health
+
+## Generación del ejecutable del backend
+
+El repositorio incluye el ejecutable compilado `ejecutables/backend.exe`.
+
+Para reconstruirlo después de realizar modificaciones en el código fuente se necesita Python y las dependencias de desarrollo.
+
+Desde la raíz del proyecto, ejecutar:
+
+```bash
+build_backend.bat
+```
+
+El proceso utiliza PyInstaller y genera el archivo:
+
+```text
+ejecutables/backend.exe
+```
+
+El ejecutable incluye el intérprete de Python y las dependencias necesarias para ejecutar el backend, pero no incluye PostgreSQL, el archivo `.env` ni el frontend compilado.
+
+El archivo `preparar_backend.py` verifica la configuración de rutas requerida para el empaquetado.
 
 ## Compilación del frontend
 
@@ -180,19 +192,13 @@ La compilación generada se utiliza para servir el portal mediante FastAPI.
 
 El repositorio incluye el ejecutable `ejecutables/agente_monitoreo.exe`.
 
-Para reconstruirlo desde el código fuente, instalar las dependencias de compilación:
-
-```bash
-python -m pip install -r requirements-build.txt
-```
-
-Después, desde la raíz del repositorio:
+Para reconstruirlo desde el código fuente, instalar las dependencias correspondientes y ejecutar:
 
 ```bash
 python -m PyInstaller --clean agente_monitoreo.spec
 ```
 
-El ejecutable generado se encontrará en la carpeta `dist`.
+El proceso requiere Python y las dependencias de compilación del agente.
 
 ## Consideraciones de operación
 
@@ -201,18 +207,22 @@ El ejecutable generado se encontrará en la carpeta `dist`.
 - Mantener disponible la unidad externa destinada a los respaldos.
 - Configurar el identificador del servidor y la dirección del backend en el agente.
 - Los registros locales permiten consultar errores durante la operación.
+- Mantener disponibles los recursos compilados del frontend.
 - La configuración de cada instalación debe mantenerse fuera del repositorio cuando contenga información sensible.
 
 ## Entregables del proyecto
 
-El repositorio contiene los siguientes componentes:
+El repositorio contiene:
 
-1. Código fuente completo del sistema.
-2. Ejecutable del agente de monitoreo.
-3. Portal web compilado.
-4. Scripts de inicio.
-5. Archivos de ejemplo para la configuración.
-6. Archivos y dependencias necesarios para reconstruir el ejecutable.
+1. Código fuente del backend.
+2. Código fuente del frontend.
+3. Ejecutable del backend.
+4. Ejecutable del agente de monitoreo.
+5. Portal web compilado.
+6. Scripts de inicio y compilación.
+7. Archivos de ejemplo para la configuración.
+8. Dependencias necesarias para reconstruir los ejecutables.
+9. Documentación técnica y de instalación.
 
 El manual de operación se entrega como documento complementario.
 

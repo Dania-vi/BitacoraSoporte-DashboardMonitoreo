@@ -1,0 +1,71 @@
+# INSTRUCCIONES DE EMPAQUETADO Y EJECUCIÓN DEL SISTEMA
+
+## 1. Contenido del paquete
+
+El proyecto incluye:
+
+- `ejecutables/backend.exe`: ejecutable del backend.
+- `ejecutables/agente_monitoreo.exe`: ejecutable del agente de monitoreo.
+- `backend_launcher.py`: punto de entrada para generar el ejecutable.
+- `backend.spec`: configuración de PyInstaller.
+- `preparar_backend.py`: verificación de la configuración de rutas.
+- `build_backend.bat`: script para generar el ejecutable.
+- `iniciar_backend.bat`: script para iniciar el backend.
+- `iniciar_sistema.bat`: script para iniciar los componentes del sistema.
+
+## 2. Requisitos para ejecutar el sistema
+
+- Windows 10 u 11.
+- PostgreSQL instalado, configurado y en ejecución.
+- Base de datos previamente creada y configurada.
+- Archivo `.env` en la raíz del proyecto.
+- Frontend compilado en `frontend/dist`, incluyendo `index.html` y la carpeta `assets`.
+- Archivos de configuración necesarios para el agente de monitoreo.
+
+**Importante:** No es necesario instalar Python ni crear un entorno virtual para ejecutar el sistema mediante los archivos `.exe`.
+
+## 3. Inicio del sistema
+
+1. Verificar que PostgreSQL esté funcionando.
+2. Comprobar que el archivo `.env` esté configurado correctamente.
+3. Verificar que exista la carpeta `frontend/dist`.
+4. Ejecutar `iniciar_sistema.bat` desde la raíz del proyecto.
+
+El sistema iniciará el backend y el agente de monitoreo.
+
+El dashboard estará disponible en:
+
+http://127.0.0.1:8000
+
+El endpoint de salud estará disponible en:
+
+http://127.0.0.1:8000/api/health
+
+## 4. Reconstrucción del ejecutable del backend
+
+Para modificar el backend o generar nuevamente el ejecutable se requiere:
+
+- Python compatible con las dependencias del proyecto.
+- Entorno virtual de desarrollo.
+- Dependencias de `requirements.txt`.
+- Dependencias de `requirements-build.txt`.
+
+Desde la raíz del proyecto, ejecutar:
+
+```bash
+build_backend.bat
+```
+
+El resultado esperado será:
+
+`ejecutables/backend.exe`
+
+La compilación utiliza PyInstaller y requiere las dependencias correspondientes.
+
+## 5. Consideraciones importantes
+
+- El ejecutable no incluye PostgreSQL, el archivo `.env` ni el frontend compilado.
+- El archivo `.env` debe mantenerse fuera del repositorio cuando contenga credenciales.
+- No eliminar el código fuente ni los archivos de configuración necesarios para reconstruir el ejecutable.
+- No subir `.env`, `.venv`, registros, carpetas temporales ni archivos sensibles al repositorio.
+- La computadora de destino debe contar con PostgreSQL y la configuración necesaria para el funcionamiento del sistema.
